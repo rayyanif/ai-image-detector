@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Foto asli atau buatan AI? | Rayyan</title>
+  <style>
+    @font-face { font-family: "Space Grotesk"; src: url("fonts/space-grotesk-700.ttf"); font-weight: 700; font-display: swap; }
+    @font-face { font-family: "Open Sans"; src: url("fonts/open-sans-400.ttf"); font-display: swap; }
+    @font-face { font-family: "IBM Plex Mono"; src: url("fonts/ibm-plex-mono-400.ttf"); font-display: swap; }
+    :root {
+      color-scheme: dark;
+      --bg: #101113; --surface: #191b1f; --text: #f2f3f0; --muted: #b0b4bd;
+      --line: #393d44; --control: #777f8e; --accent: #8bb4ff;
+      --display: "Space Grotesk", Arial, sans-serif;
+      --mono: "IBM Plex Mono", monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.65 "Open Sans", Arial, sans-serif; }
+    .shell { width: min(1120px, calc(100% - clamp(40px, 8vw, 112px))); margin-inline: auto; }
+    main { display: grid; grid-template-columns: 1.1fr 1fr; align-items: start; gap: clamp(32px, 6vw, 92px); padding-block: clamp(40px, 9vw, 120px); }
+    h1, h2, p, dl, dd { margin: 0; }
+    h1, h2 { font-family: var(--display); line-height: 1.08; letter-spacing: -.052em; }
+    h1 { font-size: clamp(2.65rem, 6.3vw, 5rem); }
+    h1 span { display: block; color: var(--accent); }
+    .intro p { margin-top: 20px; max-width: 38ch; color: var(--muted); }
+    .tool { min-width: 0; padding: 24px 16px; }
+    label, h2 { font: 700 1.5rem/1.2 var(--display); }
+    input { display: block; width: 100%; margin: 16px 0 24px; color: var(--muted); font: inherit; }
+    button, input::file-selector-button { min-height: 44px; padding: 10px 16px; border-radius: 4px; cursor: pointer; font: 700 .96rem/1.45 var(--display); }
+    input::file-selector-button { margin-right: 12px; color: var(--text); background: var(--surface); border: 1px solid var(--control); }
+    button { border: 1px solid transparent; background: var(--accent); color: var(--bg); }
+    button:enabled:hover { background: #bdd3fb; text-decoration: underline; text-underline-offset: 3px; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    canvas { display: block; max-width: 100%; height: auto; max-height: 260px; object-fit: contain; object-position: left; margin: 0 0 20px; }
+    #status { color: var(--muted); font: .85rem/1.55 var(--mono); }
+    #status:not(:empty) { margin-top: 16px; }
+    #retry { margin-top: 12px; }
+    #result { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 20px; }
+    h2 { color: var(--accent); font-size: 2rem; }
+    dl { margin: 16px 0; }
+    dl div { padding-block: 6px; display: flex; justify-content: space-between; gap: 12px; }
+    dd { font-family: var(--mono); }
+    small { color: var(--muted); }
+    [hidden] { display: none !important; }
+    .cursor-glow { display: none; }
+    @media (hover: hover) and (pointer: fine) {
+      input:enabled::file-selector-button:hover { border-color: var(--text); }
+    }
+    @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+      .cursor-glow {
+        display: block; position: fixed; inset: 0 auto auto 0; width: 600px; height: 600px;
+        pointer-events: none; z-index: 20; opacity: 0; mix-blend-mode: screen;
+        background: radial-gradient(circle, rgba(74,144,226,.12), rgba(74,144,226,.05) 30%, transparent 70%);
+        transform: translate3d(-100%, -100%, 0);
+        transition: transform 140ms ease-out, opacity 180ms ease-out;
+      }
+      .cursor-glow.is-visible { opacity: 1; }
+      button, input::file-selector-button {
+        transition: transform 180ms ease-out, color 180ms ease-out, background-color 180ms ease-out, box-shadow 180ms ease-out;
+      }
+      button:enabled:hover, input:enabled::file-selector-button:hover {
+        transform: translateY(-2px); box-shadow: 0 0 16px rgba(139,180,255,.22);
+      }
+      input { padding: 10px; margin: 6px 0 14px -10px; width: calc(100% + 10px); }
+      button:enabled:active, input:enabled::file-selector-button:active { transform: scale(.98); opacity: .78; }
+      #preview { transition: transform 180ms ease-out; }
+      .tool:is(:hover, :has(:focus-visible)) #preview { transform: translateY(-3px) scale(1.015); }
+    }
+    @media (max-width: 740px) { main { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="cursor-glow" aria-hidden="true"></div>
+  <main class="shell">
+    <div class="intro">
+      <h1>Foto asli atau <span>buatan AI?</span></h1>
+      <p>Pilih gambar untuk melihat prediksi dan peluang tiap kelas. Gambar diproses di perangkat Anda.</p>
+    </div>
+    <section class="tool" aria-label="Prediksi gambar">
+      <label for="photo">Pilih gambar</label>
+      <input id="photo" type="file">
+      <canvas id="preview" hidden role="img" aria-label="Pratinjau gambar pilihan"></canvas>
+      <button id="submit" disabled>Prediksi gambar</button>
+      <p id="status" role="status">Memuat model…</p>
+      <button id="retry" hidden>Muat ulang model</button>
+      <section id="result" aria-live="polite" hidden>
+        <h2 id="label"></h2>
+        <dl><div><dt>Peluang foto asli</dt><dd id="real"></dd></div>
+            <div><dt>Peluang buatan AI</dt><dd id="ai"></dd></div></dl>
+        <small>Model memilih buatan AI jika peluangnya melebihi 32%.</small>
+      </section>
+    </section>
+  </main>
+  <script src="tf.min.js"></script>
+  <script src="tf-wasm.js"></script>
+  <script src="model-index.js"></script>
+  <script src="inference.js"></script>
+  <script src="upload.js"></script>
+</body>
+</html>

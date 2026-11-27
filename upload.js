@@ -1,3 +1,35 @@
+const T = {
+  id: {
+    title: "Foto asli atau buatan AI?", h1a: "Foto asli atau", h1b: "buatan AI?", langL: "Bahasa",
+    intro: "Pilih gambar untuk melihat prediksi dan peluang tiap kelas. Gambar diproses di perangkat Anda.",
+    toolL: "Prediksi gambar", pick: "Pilih gambar", previewL: "Pratinjau gambar pilihan", submit: "Prediksi gambar",
+    retry: "Muat ulang model", pReal: "Peluang foto asli", pAi: "Peluang buatan AI",
+    note: "Model memilih buatan AI jika peluangnya melebihi 32%.", labAi: "Buatan AI", labReal: "Foto asli",
+    loading: "Memuat model…", ready: "Model siap.", reading: "Membaca gambar…", computing: "Menghitung prediksi…",
+    readFail: "Gambar gagal dibaca. Periksa format, memori perangkat, dan koneksi untuk dekoder tambahan.",
+    loadFail: "Gagal memuat file model.", localMissing: "Letakkan model-local.js di sebelah index.html.",
+    localBad: "Salinan model lokal tidak dapat dibaca.", tfFail: "Browser gagal memuat TensorFlow.js.",
+    hashBad: "Isi model tidak cocok dengan checkpoint halaman ini.", layerUnknown: "Lapisan model tidak dikenali: ",
+    computeFail: "Perangkat gagal menghitung prediksi."
+  },
+  en: {
+    title: "Real photo or AI-generated?", h1a: "Real photo or", h1b: "AI-generated?", langL: "Language",
+    intro: "Choose an image to see the prediction and the probability of each class. The image is processed on your device.",
+    toolL: "Image prediction", pick: "Choose an image", previewL: "Preview of the chosen image", submit: "Predict image",
+    retry: "Reload model", pReal: "Probability of a real photo", pAi: "Probability of AI-generated",
+    note: "The model picks AI-generated when that probability is above 32%.", labAi: "AI-generated", labReal: "Real photo",
+    loading: "Loading model…", ready: "Model ready.", reading: "Reading image…", computing: "Computing prediction…",
+    readFail: "The image could not be read. Check the format, device memory, and the connection for the extra decoder.",
+    loadFail: "The model file could not be loaded.", localMissing: "Put model-local.js next to index.html.",
+    localBad: "The local model copy could not be read.", tfFail: "The browser could not load TensorFlow.js.",
+    hashBad: "The model file does not match this page's checkpoint.", layerUnknown: "Unknown model layer: ",
+    computeFail: "The device could not compute the prediction."
+  }
+};
+let lang;
+try { lang = localStorage.getItem("lang"); } catch {}
+if (!T[lang]) lang = /^id/i.test(navigator.language) ? "id" : "en";
+const t = key => T[lang][key] ?? key;
 const byId = id => document.getElementById(id);
 const photo = byId("photo");
 const retry = byId("retry");
@@ -7,6 +39,39 @@ const statusText = byId("status");
 const result = byId("result");
 let weights;
 let decoder;
+let statusKey = "loading";
+let lastAi = null;
+
+function setStatus(key) {
+  statusKey = key;
+  statusText.textContent = key ? t(key) : "";
+}
+
+function showResult() {
+  const percent = new Intl.NumberFormat(lang === "id" ? "id-ID" : "en-US", { style: "percent", minimumFractionDigits: 2 });
+  byId("label").textContent = t(lastAi > 0.320 ? "labAi" : "labReal");
+  byId("real").textContent = percent.format(1 - lastAi);
+  byId("ai").textContent = percent.format(lastAi);
+}
+
+function applyLanguage() {
+  document.documentElement.lang = lang;
+  document.title = t("title");
+  document.querySelectorAll("[data-t]").forEach(el => el.textContent = t(el.dataset.t));
+  document.querySelectorAll("[data-ta]").forEach(el => el.setAttribute("aria-label", t(el.dataset.ta)));
+  document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === lang));
+  setStatus(statusKey);
+  if (lastAi !== null) showResult();
+}
+
+document.querySelector(".lang").onclick = event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  lang = button.dataset.l;
+  try { localStorage.setItem("lang", lang); } catch {}
+  applyLanguage();
+};
+applyLanguage();
 
 async function extendedDecode(file) {
   if (!decoder) {
@@ -44,7 +109,7 @@ async function readPixels(file) {
     return pixels;
   } catch {
     try { return await extendedDecode(file); }
-    catch { throw Error("Gambar gagal dibaca. Periksa format, memori perangkat, dan koneksi untuk dekoder tambahan."); }
+    catch { throw Error("readFail"); }
   } finally {
     bitmap?.close();
   }
@@ -64,41 +129,40 @@ function showPreview(pixels) {
 
 async function initializeModel() {
   retry.hidden = true;
-  statusText.textContent = "Memuat model…";
+  setStatus("loading");
   try {
     weights = await loadWeights();
-    statusText.textContent = "Model siap.";
+    setStatus("ready");
     submit.disabled = !photo.files.length;
   } catch (error) {
-    statusText.textContent = error.message;
+    setStatus(error.message);
     retry.hidden = false;
   }
 }
 retry.onclick = initializeModel;
 photo.onchange = () => {
   result.hidden = preview.hidden = true;
-  if (weights) statusText.textContent = "Model siap.";
+  lastAi = null;
+  if (weights) setStatus("ready");
   submit.disabled = !weights || !photo.files.length;
 };
 
 submit.onclick = async () => {
   submit.disabled = photo.disabled = true;
   result.hidden = preview.hidden = true;
+  lastAi = null;
   try {
-    statusText.textContent = "Membaca gambar…";
+    setStatus("reading");
     const pixels = await readPixels(photo.files[0]);
     showPreview(pixels);
-    statusText.textContent = "Menghitung prediksi…";
+    setStatus("computing");
     await tf.nextFrame();
-    const ai = await predict(resizeRGB(pixels), weights);
-    const percent = new Intl.NumberFormat("id-ID", { style: "percent", minimumFractionDigits: 2 });
-    byId("label").textContent = ai > 0.320 ? "Buatan AI" : "Foto asli";
-    byId("real").textContent = percent.format(1 - ai);
-    byId("ai").textContent = percent.format(ai);
+    lastAi = await predict(resizeRGB(pixels), weights);
+    showResult();
     result.hidden = false;
-    statusText.textContent = "";
+    setStatus("");
   } catch (error) {
-    statusText.textContent = error.message;
+    setStatus(error.message);
   } finally {
     photo.disabled = false;
     submit.disabled = !photo.files.length;

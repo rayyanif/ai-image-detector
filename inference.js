@@ -1,7 +1,7 @@
 async function readCheckpoint() {
   if (location.protocol !== "file:") {
     const response = await fetch(checkpoint.file);
-    if (!response.ok) throw Error("Gagal memuat " + checkpoint.file + ".");
+    if (!response.ok) throw Error("loadFail");
     return response.arrayBuffer();
   }
 
@@ -11,11 +11,11 @@ async function readCheckpoint() {
   try {
     await new Promise((resolve, reject) => {
       script.onload = resolve;
-      script.onerror = () => reject(Error("Letakkan model-local.js di sebelah index.html."));
+      script.onerror = () => reject(Error("localMissing"));
       document.head.append(script);
     });
     const encoded = globalThis.localCheckpoint;
-    if (typeof encoded !== "string") throw Error("Salinan model lokal tidak dapat dibaca.");
+    if (typeof encoded !== "string") throw Error("localBad");
     if (Uint8Array.fromBase64) return Uint8Array.fromBase64(encoded).buffer;
     return Uint8Array.from(atob(encoded), char => char.charCodeAt(0)).buffer;
   } finally {
@@ -26,12 +26,12 @@ async function readCheckpoint() {
 
 async function loadWeights() {
   if (tf.getBackend() !== "wasm" && !await tf.setBackend("wasm")) {
-    if (!await tf.setBackend("cpu")) throw Error("Browser gagal memuat TensorFlow.js.");
+    if (!await tf.setBackend("cpu")) throw Error("tfFail");
   }
   const bytes = await readCheckpoint();
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
   const hash = Array.from(digest, n => n.toString(16).padStart(2, "0")).join("");
-  if (hash !== checkpoint.sha256) throw Error("Isi model tidak cocok dengan checkpoint halaman ini.");
+  if (hash !== checkpoint.sha256) throw Error("hashBad");
   const weights = {};
   for (const layer of checkpoint.layers) {
     const tensors = {};
@@ -67,7 +67,7 @@ function forward(layer, [x, y], w) {
     case "Reshape": return x.reshape([1, ...layer.target_shape]);
     case "GlobalAveragePooling2D": return x.mean([1, 2]);
     case "Dense": return activate(x.matMul(w.kernel).add(w.bias), layer.activation);
-    default: throw Error("Lapisan model tidak dikenali: " + layer.type);
+    default: throw Error(t("layerUnknown") + layer.type);
   }
 }
 
@@ -91,7 +91,7 @@ async function predict(rgb, weights) {
       }
     }
     const [ai] = await values.get(checkpoint.layers.at(-1).name).data();
-    if (!Number.isFinite(ai)) throw Error("Perangkat gagal menghitung prediksi.");
+    if (!Number.isFinite(ai)) throw Error("computeFail");
     return ai;
   } finally {
     for (const tensor of values.values()) tensor.dispose();

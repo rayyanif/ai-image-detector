@@ -22,7 +22,11 @@
     h1, h2, p, dl, dd { margin: 0; }
     h1, h2 { font-family: var(--display); line-height: 1.08; letter-spacing: -.052em; }
     h1 { font-size: clamp(2.65rem, 6.3vw, 5rem); }
-    h1 span { display: block; color: var(--accent); }
+    h1 .hl { display: block; color: var(--accent); }
+    .lang { display: flex; justify-content: flex-end; gap: 8px; padding-top: 20px; }
+    .lang button { min-width: 52px; background: transparent; color: var(--muted); border-color: var(--line); }
+    .lang button:enabled:hover { background: var(--surface); color: var(--text); }
+    .lang button[aria-pressed="true"] { color: var(--text); border-color: var(--accent); }
     .intro p { margin-top: 20px; max-width: 38ch; color: var(--muted); }
     .tool { min-width: 0; padding: 24px 16px; }
     label, h2 { font: 700 1.5rem/1.2 var(--display); }
@@ -73,23 +77,24 @@
 </head>
 <body>
   <div class="cursor-glow" aria-hidden="true"></div>
+  <nav class="shell lang" aria-label="Bahasa" data-ta="langL"><button data-l="id">ID</button><button data-l="en">EN</button></nav>
   <main class="shell">
     <div class="intro">
-      <h1>Foto asli atau <span>buatan AI?</span></h1>
-      <p>Pilih gambar untuk melihat prediksi dan peluang tiap kelas. Gambar diproses di perangkat Anda.</p>
+      <h1><span data-t="h1a">Foto asli atau</span> <span class="hl" data-t="h1b">buatan AI?</span></h1>
+      <p data-t="intro">Pilih gambar untuk melihat prediksi dan peluang tiap kelas. Gambar diproses di perangkat Anda.</p>
     </div>
-    <section class="tool" aria-label="Prediksi gambar">
-      <label for="photo">Pilih gambar</label>
+    <section class="tool" aria-label="Prediksi gambar" data-ta="toolL">
+      <label for="photo" data-t="pick">Pilih gambar</label>
       <input id="photo" type="file">
-      <canvas id="preview" hidden role="img" aria-label="Pratinjau gambar pilihan"></canvas>
-      <button id="submit" disabled>Prediksi gambar</button>
+      <canvas id="preview" hidden role="img" aria-label="Pratinjau gambar pilihan" data-ta="previewL"></canvas>
+      <button id="submit" disabled data-t="submit">Prediksi gambar</button>
       <p id="status" role="status">Memuat model…</p>
-      <button id="retry" hidden>Muat ulang model</button>
+      <button id="retry" hidden data-t="retry">Muat ulang model</button>
       <section id="result" aria-live="polite" hidden>
         <h2 id="label"></h2>
-        <dl><div><dt>Peluang foto asli</dt><dd id="real"></dd></div>
-            <div><dt>Peluang buatan AI</dt><dd id="ai"></dd></div></dl>
-        <small>Model memilih buatan AI jika peluangnya melebihi 32%.</small>
+        <dl><div><dt data-t="pReal">Peluang foto asli</dt><dd id="real"></dd></div>
+            <div><dt data-t="pAi">Peluang buatan AI</dt><dd id="ai"></dd></div></dl>
+        <small data-t="note">Model memilih buatan AI jika peluangnya melebihi 32%.</small>
       </section>
     </section>
   </main>

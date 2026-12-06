@@ -60,8 +60,12 @@ Then open http://localhost:8000. Use a local server rather than opening `index.h
 ├── tf.min.js, tf-wasm.js  # TensorFlow.js and its WebAssembly backend
 ├── fonts/                 # Space Grotesk, Open Sans, IBM Plex Mono (with licenses)
 ├── README.md              # English
-└── README.id.md           # Bahasa Indonesia
+├── README.id.md           # Bahasa Indonesia
+├── CHANGELOG.md           # Change log (English)
+└── CHANGELOG.id.md        # Change log (Bahasa Indonesia)
 ```
+
+See [`CHANGELOG.md`](CHANGELOG.md) for the commit-by-commit change history.
 
 ## Contributors
 

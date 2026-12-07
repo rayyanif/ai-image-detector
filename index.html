@@ -23,10 +23,24 @@
     h1, h2 { font-family: var(--display); line-height: 1.08; letter-spacing: -.052em; }
     h1 { font-size: clamp(2.65rem, 6.3vw, 5rem); }
     h1 .hl { display: block; color: var(--accent); }
-    .lang { display: flex; justify-content: flex-end; gap: 8px; padding-top: 20px; }
-    .lang button { min-width: 52px; background: transparent; color: var(--muted); border-color: var(--line); }
-    .lang button:enabled:hover { background: var(--surface); color: var(--text); }
-    .lang button[aria-pressed="true"] { color: var(--text); border-color: var(--accent); }
+    .lang { display: flex; justify-content: flex-end; padding-top: 20px; }
+    .control-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 5px;
+      border-radius: 999px;
+      background: rgba(25, 27, 31, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+    }
+    .control-pill .seg { display: inline-flex; gap: 2px; border: 0; border-radius: 999px; padding: 0; background: transparent; }
+    .lang button {
+      min-width: 44px; min-height: 40px; padding: 0 13px; border: 0; border-radius: 999px;
+      background: transparent; color: var(--muted); font: 700 .86rem/1 var(--mono);
+      transition: background-color 220ms ease, color 220ms ease;
+    }
+    .lang button:enabled:hover { background: rgba(255, 255, 255, 0.1); color: var(--text); text-decoration: none; transform: none; box-shadow: none; }
+    .lang button[aria-pressed="true"] { background: #f2f3f0; color: #101113; font-weight: 800; }
+    .lang button[aria-pressed="true"]:enabled:hover { background: #f2f3f0; color: #101113; }
+    @media (prefers-reduced-motion: reduce) { .lang button { transition: none !important; } }
     .intro p { margin-top: 20px; max-width: 38ch; color: var(--muted); }
     .tool { min-width: 0; padding: 24px 16px; }
     label, h2 { font: 700 1.5rem/1.2 var(--display); }
@@ -77,7 +91,7 @@
 </head>
 <body>
   <div class="cursor-glow" aria-hidden="true"></div>
-  <nav class="shell lang" aria-label="Bahasa" data-ta="langL"><button data-l="id">ID</button><button data-l="en">EN</button></nav>
+  <nav class="shell lang" aria-label="Bahasa" data-ta="langL"><div class="control-pill"><div class="seg"><button type="button" data-l="id">ID</button><button type="button" data-l="en">EN</button></div></div></nav>
   <main class="shell">
     <div class="intro">
       <h1><span data-t="h1a">Foto asli atau</span> <span class="hl" data-t="h1b">buatan AI?</span></h1>

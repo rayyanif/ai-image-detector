@@ -6,54 +6,139 @@ Commit-by-commit change history and modified files in this repository (newest fi
 
 Status legend: `A` Added · `M` Modified · `D` Deleted · `R` Renamed
 
-## `7feee41` · 2026-11-27 — Add ID/EN language switch and bilingual README
+## Contents
 
-- **Summary:** Added an Indonesian/English language switcher to the web interface (`index.html`, `upload.js`, `inference.js`), updated `README.md` with bilingual navigation, and created `README.id.md`.
-- **Changed files (5):**
-  - `A` `README.id.md`
-  - `M` `README.md`
-  - `M` `index.html`
-  - `M` `inference.js`
-  - `M` `upload.js`
+- [2026-12-07 — Standardize language pill and overhaul bilingual changelogs](#2026-12-07-standardize-language-pill-and-overhaul-bilingual-changelogs)
+- [`f184435` · 2026-12-06 — Add bilingual per-commit changelogs and link from READMEs](#f184435-2026-12-06-add-bilingual-per-commit-changelogs-and-link-from-readmes)
+- [`7feee41` · 2026-11-27 — Add ID and EN language switch and bilingual README](#7feee41-2026-11-27-add-id-and-en-language-switch-and-bilingual-readme)
+- [`a6c7aba` · 2026-11-26 — Add contributor list to README](#a6c7aba-2026-11-26-add-contributor-list-to-readme)
+- [`1aaa1e2` · 2026-11-26 — Create initial README](#1aaa1e2-2026-11-26-create-initial-readme)
+- [`76c3b7f` · 2026-11-24 — Upload trained Keras model weights](#76c3b7f-2026-11-24-upload-trained-keras-model-weights)
+- [`7d12df5` · 2026-11-24 — Update page layout and styling in index html](#7d12df5-2026-11-24-update-page-layout-and-styling-in-index-html)
+- [`d38edf6` · 2026-11-24 — Upload web app, inference scripts, TensorFlow js runtime, and fonts](#d38edf6-2026-11-24-upload-web-app-inference-scripts-tensorflow-js-runtime-and-fonts)
 
-## `a6c7aba` · 2026-11-26 — Add contributor list to README
+---
 
-- **Summary:** Updated `README.md` to list the project contributors and their GitHub profiles.
-- **Changed files (1):**
-  - `M` `README.md`
+## 2026-12-07: Standardize language pill and overhaul bilingual changelogs
 
-## `1aaa1e2` · 2026-11-26 — Create initial README
+Standardized the ID/EN language switcher in `index.html` to match the rounded frosted pill pattern used in `ind-flood-vuln`, and overhauled both changelogs with clickable navigation and annotated file lists.
 
-- **Summary:** Created the initial `README.md` introducing the AI image detector repository.
-- **Changed files (1):**
-  - `A` `README.md`
+### What changed
 
-## `76c3b7f` · 2026-11-24 — Upload trained Keras model weights
+- **Frosted language switcher pill (`index.html`):** Wrapped the `ID` and `EN` buttons inside `.control-pill` and `.seg` containers with rounded pill styling, subtle border/shadow, active pill contrast inversion, and `prefers-reduced-motion` support.
+- **Bilingual changelog overhaul (`CHANGELOG.md`, `CHANGELOG.id.md`):** Added clickable Table of Contents links, narrative summaries, `What changed` / `Ringkasan perubahan` breakdowns for multi-file commits, and per-file notes.
 
-- **Summary:** Uploaded the trained `model_real_or_ai.h5` weight file (~24 MB) for client-side inference.
-- **Changed files (1):**
-  - `A` `model_real_or_ai.h5`
+### Changed files (3)
 
-## `7d12df5` · 2026-11-24 — Update page layout and styling in index.html
+- `M` `CHANGELOG.id.md` — Overhauled Indonesian changelog with Table of Contents, narrative summaries, and per-file annotations
+- `M` `CHANGELOG.md` — Overhauled English changelog with Table of Contents, narrative summaries, and per-file annotations
+- `M` `index.html` — Restyled the `ID / EN` language switcher into the rounded frosted `.control-pill` container
 
-- **Summary:** Updated the layout, styling, and structure of `index.html`.
-- **Changed files (1):**
-  - `M` `index.html`
+---
 
-## `d38edf6` · 2026-11-24 — Upload web app, inference scripts, TensorFlow.js runtime, and fonts
+## `f184435` (2026-12-06): Add bilingual per-commit changelogs and link from READMEs
 
-- **Summary:** Uploaded the core browser inference application (`index.html`, `upload.js`, `inference.js`, `model-index.js`), bundled TensorFlow.js and WASM runtime (`tf.min.js`, `tf-wasm.js`, license), and local typography assets with licenses (`fonts/`).
-- **Changed files (13):**
-  - `A` `fonts/LICENSE-ibm-plex-mono.txt`
-  - `A` `fonts/LICENSE-open-sans.txt`
-  - `A` `fonts/LICENSE-space-grotesk.txt`
-  - `A` `fonts/ibm-plex-mono-400.ttf`
-  - `A` `fonts/open-sans-400.ttf`
-  - `A` `fonts/space-grotesk-700.ttf`
-  - `A` `index.html`
-  - `A` `inference.js`
-  - `A` `model-index.js`
-  - `A` `tensorflowjs-LICENSE.txt`
-  - `A` `tf-wasm.js`
-  - `A` `tf.min.js`
-  - `A` `upload.js`
+Created English and Indonesian per-commit changelogs covering all prior commits and linked them from both repository READMEs.
+
+### What changed
+
+- **Bilingual changelogs (`CHANGELOG.md`, `CHANGELOG.id.md`):** Documented the six existing commits chronologically with `A`/`M`/`D`/`R` changed-file lists.
+- **README integration (`README.md`, `README.id.md`):** Added changelog entries to the repository structure tree and bottom navigation links.
+
+### Changed files (4)
+
+- `A` `CHANGELOG.id.md` — Created initial per-commit Indonesian changelog
+- `A` `CHANGELOG.md` — Created initial per-commit English changelog
+- `M` `README.id.md` — Linked `CHANGELOG.id.md` from Indonesian README
+- `M` `README.md` — Linked `CHANGELOG.md` from English README
+
+---
+
+## `7feee41` (2026-11-27): Add ID and EN language switch and bilingual README
+
+Made the browser-based AI image detector and documentation bilingual by adding an `ID / EN` toggle, localized status and error messages, and English/Indonesian READMEs.
+
+### What changed
+
+- **Bilingual UI & state persistence (`index.html`, `upload.js`):** Added the top-right `ID / EN` navigation controls, `data-t`/`data-ta` translation attributes, browser storage persistence, and translated verdict/probability labels.
+- **Structured inference error keys (`inference.js`):** Replaced hardcoded Indonesian error strings with keys (`loadFail`, `localMissing`, `localBad`) so `upload.js` formats errors in the selected language.
+- **Bilingual READMEs (`README.md`, `README.id.md`):** Rewrote `README.md` with usage instructions, EfficientNetV2-B0 pipeline details, and known limitations, and added `README.id.md`.
+
+### Changed files (5)
+
+- `A` `README.id.md` — Added full Indonesian documentation covering usage, model pipeline, limitations, and local server setup
+- `M` `README.md` — Replaced contributor-only stub with comprehensive English documentation and Indonesian link
+- `M` `index.html` — Added top-right `ID / EN` language buttons and `data-t` / `data-ta` translation attributes
+- `M` `inference.js` — Switched model-loading error throws to language-neutral error keys
+- `M` `upload.js` — Added bilingual ID/EN dictionary, language switching logic, and localized status/result rendering
+
+---
+
+## `a6c7aba` (2026-11-26): Add contributor list to README
+
+Updated `README.md` to list all three project contributors and their GitHub profile URLs.
+
+### Changed files (1)
+
+- `M` `README.md` — Added contributor names and GitHub profile links
+
+---
+
+## `1aaa1e2` (2026-11-26): Create initial README
+
+Created the initial `README.md` stub introducing the `ai-image-detector` repository.
+
+### Changed files (1)
+
+- `A` `README.md` — Created initial one-line repository README
+
+---
+
+## `76c3b7f` (2026-11-24): Upload trained Keras model weights
+
+Uploaded the trained EfficientNetV2-B0 Keras model weights (`model_real_or_ai.h5`, ~24 MB) for in-browser client-side classification.
+
+### Changed files (1)
+
+- `A` `model_real_or_ai.h5` — Added ~24 MB trained EfficientNetV2-B0 Keras weight file
+
+---
+
+## `7d12df5` (2026-11-24): Update page layout and styling in index html
+
+Refined the dark-theme CSS variables, responsive two-column grid layout, and font styling across `index.html`.
+
+### Changed files (1)
+
+- `M` `index.html` — Updated page structure, responsive grid styling, and dark-theme tokens
+
+---
+
+## `d38edf6` (2026-11-24): Upload web app, inference scripts, TensorFlow js runtime, and fonts
+
+Uploaded the initial browser inference application, including client-side TensorFlow.js WASM execution, `.h5` weight indexing, image upload/preview logic, and bundled local fonts with licenses.
+
+### What changed
+
+- **Frontend & image handling (`index.html`, `upload.js`):** Built the detector web page, file selection/preview workflow, and optional ImageMagick WASM decoding fallback.
+- **Browser inference engine (`inference.js`, `model-index.js`):** Added `.h5` checkpoint loading, SHA-256 verification, 320x320 antialiased bilinear resizing, and layer weight byte offsets.
+- **Bundled runtime & fonts (`tf.min.js`, `tf-wasm.js`, `tensorflowjs-LICENSE.txt`, `fonts/*`):** Included self-hosted TensorFlow.js + WASM runtime files and Space Grotesk, Open Sans, and IBM Plex Mono fonts with licenses.
+
+<details>
+<summary>Changed files (13)</summary>
+
+- `A` `fonts/LICENSE-ibm-plex-mono.txt` — Added SIL Open Font License for IBM Plex Mono
+- `A` `fonts/LICENSE-open-sans.txt` — Added SIL Open Font License for Open Sans
+- `A` `fonts/LICENSE-space-grotesk.txt` — Added SIL Open Font License for Space Grotesk
+- `A` `fonts/ibm-plex-mono-400.ttf` — Added local IBM Plex Mono 400 weight font file
+- `A` `fonts/open-sans-400.ttf` — Added local Open Sans 400 weight font file
+- `A` `fonts/space-grotesk-700.ttf` — Added local Space Grotesk 700 weight font file
+- `A` `index.html` — Added initial detector HTML page and dark-mode styles
+- `A` `inference.js` — Added browser TensorFlow.js model loader, SHA-256 check, resize, and inference runner
+- `A` `model-index.js` — Added EfficientNetV2-B0 layer graph and `.h5` weight byte-offset index
+- `A` `tensorflowjs-LICENSE.txt` — Added Apache 2.0 license notice for bundled TensorFlow.js
+- `A` `tf-wasm.js` — Added TensorFlow.js WebAssembly backend bundle
+- `A` `tf.min.js` — Added minified TensorFlow.js core runtime
+- `A` `upload.js` — Added file upload, image preview, fallback decoding, and prediction output logic
+
+</details>

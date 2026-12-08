@@ -8,7 +8,8 @@ Status legend: `A` Added · `M` Modified · `D` Deleted · `R` Renamed
 
 ## Contents
 
-- [2026-12-07 — Standardize language pill and overhaul bilingual changelogs](#2026-12-07-standardize-language-pill-and-overhaul-bilingual-changelogs)
+- [2026-12-08 — Add viewfinder drop zone, probability bar, reticle cursor and favicon](#2026-12-08-add-viewfinder-drop-zone-probability-bar-reticle-cursor-and-favicon)
+- [`325bd6d` · 2026-12-07 — Standardize language pill and overhaul bilingual changelogs](#325bd6d-2026-12-07-standardize-language-pill-and-overhaul-bilingual-changelogs)
 - [`f184435` · 2026-12-06 — Add bilingual per-commit changelogs and link from READMEs](#f184435-2026-12-06-add-bilingual-per-commit-changelogs-and-link-from-readmes)
 - [`7feee41` · 2026-11-27 — Add ID and EN language switch and bilingual README](#7feee41-2026-11-27-add-id-and-en-language-switch-and-bilingual-readme)
 - [`a6c7aba` · 2026-11-26 — Add contributor list to README](#a6c7aba-2026-11-26-add-contributor-list-to-readme)
@@ -19,7 +20,32 @@ Status legend: `A` Added · `M` Modified · `D` Deleted · `R` Renamed
 
 ---
 
-## 2026-12-07: Standardize language pill and overhaul bilingual changelogs
+## 2026-12-08: Add viewfinder drop zone, probability bar, reticle cursor and favicon
+
+Reworked the upload step so an image can be dropped, clicked or pasted and is previewed at once, added a probability bar with the 32% cut-off, replaced the blue mouse-following glow with an amber viewfinder identity, and added the missing favicon.
+
+### What changed
+
+- **Drop zone (`index.html`, `upload.js`):** the native file input sits inside a framed box that accepts drag and drop, a click, or Ctrl+V; the preview shows before prediction and **Change image** resets it. A race where a slow first image overwrote a newer one is guarded.
+- **Probability bar (`index.html`, `upload.js`):** a bar from real photo to AI-generated with a marker at the 32% decision threshold; the verdict heading is amber only for AI-generated.
+- **Palette (`index.html`):** accent moved from #8bb4ff blue to #f2c14e amber (viewfinder corners, cursor and favicon share the motif); the radial blue cursor glow was removed.
+- **Custom cursor (`index.html`):** SVG data-URI cursor with a hover variant for links and buttons; text fields keep the text cursor and touch screens never show it.
+- **Favicon (`favicon.svg`):** new file; the page previously requested `/favicon.ico` and got a 404.
+- **Docs (`README.md`, `README.id.md`):** usage steps describe the drop box, **Change image** and the bar.
+
+### Changed files (7)
+
+- `M` `CHANGELOG.md` — Backfilled the previous commit hash and added this entry
+- `M` `CHANGELOG.id.md` — Backfilled the previous commit hash and added this entry (Indonesian)
+- `A` `favicon.svg` — Viewfinder favicon (amber corner brackets)
+- `M` `index.html` — Drop zone, probability bar, amber accent, cursor, favicon link; removed cursor glow
+- `M` `README.id.md` — Usage steps for the drop box and the probability bar
+- `M` `README.md` — Usage steps for the drop box and the probability bar
+- `M` `upload.js` — Drag, drop and paste handling, instant preview, clear button, bar width, race guard; removed glow script
+
+---
+
+## `325bd6d` (2026-12-07): Standardize language pill and overhaul bilingual changelogs
 
 Standardized the ID/EN language switcher in `index.html` to match the rounded frosted pill pattern used in `ind-flood-vuln`, and overhauled both changelogs with clickable navigation and annotated file lists.
 

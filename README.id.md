@@ -8,11 +8,12 @@ Halaman web yang memperkirakan apakah sebuah gambar adalah foto asli atau buatan
 
 ## Cara memakai
 
-1. Tunggu sampai status di bawah tombol bertuliskan **Model siap.** (bahasa Inggris: **Model ready.**). Model berukuran sekitar 24 MB dan hanya dimuat sekali.
-2. Di bawah **Pilih gambar**, pilih file. Tombol file digambar oleh browser, jadi teksnya mengikuti bahasa browser.
-3. Tekan **Prediksi gambar**. Pratinjau gambar akan muncul.
+1. Tunggu sampai status di bawah tombol-tombol bertuliskan **Model siap.** (bahasa Inggris: **Model ready.**). Model berukuran sekitar 24 MB dan hanya dimuat sekali.
+2. Di bawah **Pilih gambar**, seret file ke kotak berbingkai (**Seret gambar ke sini**), klik kotaknya untuk memilih, atau tempel gambar dengan Ctrl+V. Pratinjau langsung muncul.
+3. Tekan **Prediksi gambar**. **Ganti gambar** mengosongkan kotak supaya kamu bisa mencoba gambar lain.
 4. Baca hasilnya:
    - Judul hasil menunjukkan putusan: **Buatan AI** atau **Foto asli**.
+   - Batang di bawah putusan bergerak dari **Foto asli** (kiri) ke **Buatan AI** (kanan); garis putih adalah **batas 32%**.
    - **Peluang foto asli** dan **Peluang buatan AI** jumlahnya 100%.
    - Putusan menjadi **Buatan AI** jika peluangnya melebihi **32%**. Ambangnya di bawah 50%, jadi gambar yang meragukan condong ke buatan AI.
 5. **ID / EN** di kanan atas mengganti bahasa. Pilihan disimpan di browser.

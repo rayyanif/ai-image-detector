@@ -2,7 +2,9 @@ const T = {
   id: {
     title: "Foto asli atau buatan AI?", h1a: "Foto asli atau", h1b: "buatan AI?", langL: "Bahasa",
     intro: "Pilih gambar untuk melihat prediksi dan peluang tiap kelas. Gambar diproses di perangkat Anda.",
-    toolL: "Prediksi gambar", pick: "Pilih gambar", previewL: "Pratinjau gambar pilihan", submit: "Prediksi gambar",
+    toolL: "Prediksi gambar", pick: "Pilih gambar", pickL: "Pilih file gambar",
+    dropTitle: "Seret gambar ke sini", dropHint: "atau klik untuk memilih, atau tempel dengan Ctrl+V",
+    clear: "Ganti gambar", axisReal: "Foto asli", axisCut: "batas 32%", axisAi: "Buatan AI", notImage: "File itu bukan gambar.", previewL: "Pratinjau gambar pilihan", submit: "Prediksi gambar",
     retry: "Muat ulang model", pReal: "Peluang foto asli", pAi: "Peluang buatan AI",
     note: "Model memilih buatan AI jika peluangnya melebihi 32%.", labAi: "Buatan AI", labReal: "Foto asli",
     loading: "Memuat model…", ready: "Model siap.", reading: "Membaca gambar…", computing: "Menghitung prediksi…",
@@ -15,7 +17,9 @@ const T = {
   en: {
     title: "Real photo or AI-generated?", h1a: "Real photo or", h1b: "AI-generated?", langL: "Language",
     intro: "Choose an image to see the prediction and the probability of each class. The image is processed on your device.",
-    toolL: "Image prediction", pick: "Choose an image", previewL: "Preview of the chosen image", submit: "Predict image",
+    toolL: "Image prediction", pick: "Choose an image", pickL: "Choose an image file",
+    dropTitle: "Drop an image here", dropHint: "or click to browse, or paste with Ctrl+V",
+    clear: "Change image", axisReal: "Real photo", axisCut: "32% cut-off", axisAi: "AI-generated", notImage: "That file is not an image.", previewL: "Preview of the chosen image", submit: "Predict image",
     retry: "Reload model", pReal: "Probability of a real photo", pAi: "Probability of AI-generated",
     note: "The model picks AI-generated when that probability is above 32%.", labAi: "AI-generated", labReal: "Real photo",
     loading: "Loading model…", ready: "Model ready.", reading: "Reading image…", computing: "Computing prediction…",
@@ -37,6 +41,10 @@ const submit = byId("submit");
 const preview = byId("preview");
 const statusText = byId("status");
 const result = byId("result");
+const drop = byId("drop");
+const clear = byId("clear");
+const fileName = byId("fileName");
+let current = null;
 let weights;
 let decoder;
 let statusKey = "loading";
@@ -50,8 +58,10 @@ function setStatus(key) {
 function showResult() {
   const percent = new Intl.NumberFormat(lang === "id" ? "id-ID" : "en-US", { style: "percent", minimumFractionDigits: 2 });
   byId("label").textContent = t(lastAi > 0.320 ? "labAi" : "labReal");
+  byId("label").toggleAttribute("data-real", lastAi <= 0.320);
   byId("real").textContent = percent.format(1 - lastAi);
   byId("ai").textContent = percent.format(lastAi);
+  byId("meterFill").style.width = (lastAi * 100).toFixed(1) + "%";
 }
 
 function applyLanguage() {
@@ -133,28 +143,69 @@ async function initializeModel() {
   try {
     weights = await loadWeights();
     setStatus("ready");
-    submit.disabled = !photo.files.length;
+    submit.disabled = !current?.pixels;
   } catch (error) {
     setStatus(error.message);
     retry.hidden = false;
   }
 }
 retry.onclick = initializeModel;
-photo.onchange = () => {
-  result.hidden = preview.hidden = true;
+// One entry point for picking, dropping and pasting: show the image at once, predict on demand.
+async function useFile(file) {
+  result.hidden = true;
   lastAi = null;
-  if (weights) setStatus("ready");
-  submit.disabled = !weights || !photo.files.length;
-};
-
-submit.onclick = async () => {
-  submit.disabled = photo.disabled = true;
-  result.hidden = preview.hidden = true;
-  lastAi = null;
+  byId("meterFill").style.width = "0";
+  if (!file) return;
+  if (!file.type.startsWith("image/") && !/\.(heic|heif|avif|tiff?|bmp|webp)$/i.test(file.name)) { setStatus("notImage"); return; }
+  current = file;
+  fileName.textContent = file.name || "clipboard image";
+  fileName.hidden = false;
+  clear.hidden = false;
+  drop.classList.add("has-image");
   try {
     setStatus("reading");
-    const pixels = await readPixels(photo.files[0]);
+    const pixels = await readPixels(file);
+    if (current !== file) return;
+    file.pixels = pixels;
     showPreview(pixels);
+    if (weights) setStatus("ready");
+    else if (retry.hidden) setStatus("loading");
+  } catch (error) {
+    if (current !== file) return;
+    setStatus(error.message);
+  }
+  submit.disabled = !weights || !current?.pixels;
+  if (!submit.disabled) submit.focus();
+}
+
+function clearImage() {
+  current = null;
+  photo.value = "";
+  preview.hidden = fileName.hidden = clear.hidden = result.hidden = true;
+  drop.classList.remove("has-image");
+  lastAi = null;
+  submit.disabled = true;
+  if (weights) setStatus("ready");
+  photo.focus();
+}
+
+photo.onchange = () => useFile(photo.files[0]);
+clear.onclick = clearImage;
+["dragenter", "dragover"].forEach(type => drop.addEventListener(type, event => { event.preventDefault(); drop.classList.add("is-over"); }));
+["dragleave", "drop"].forEach(type => drop.addEventListener(type, () => drop.classList.remove("is-over")));
+drop.addEventListener("drop", event => { event.preventDefault(); useFile(event.dataTransfer.files[0]); });
+document.addEventListener("paste", event => {
+  const item = [...(event.clipboardData?.items || [])].find(i => i.kind === "file" && i.type.startsWith("image/"));
+  if (item) { event.preventDefault(); useFile(item.getAsFile()); }
+});
+
+submit.onclick = async () => {
+  if (!current?.pixels) return;
+  submit.disabled = photo.disabled = true;
+  result.hidden = true;
+  lastAi = null;
+  const pixels = current.pixels;
+  try {
     setStatus("computing");
     await tf.nextFrame();
     lastAi = await predict(resizeRGB(pixels), weights);
@@ -165,37 +216,8 @@ submit.onclick = async () => {
     setStatus(error.message);
   } finally {
     photo.disabled = false;
-    submit.disabled = !photo.files.length;
+    submit.disabled = !current?.pixels;
   }
 };
 
 initializeModel();
-
-const cursorGlow = document.querySelector(".cursor-glow");
-const cursorEffects = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
-let cursorFrame = 0;
-let cursorX = 0;
-let cursorY = 0;
-
-function hideCursorGlow() {
-  cancelAnimationFrame(cursorFrame);
-  cursorFrame = 0;
-  cursorGlow.classList.remove("is-visible");
-}
-document.addEventListener("pointermove", event => {
-  if (!cursorEffects.matches || event.pointerType !== "mouse") return;
-  cursorX = event.clientX;
-  cursorY = event.clientY;
-  if (cursorFrame) return;
-  cursorFrame = requestAnimationFrame(() => {
-    cursorGlow.style.transform = `translate3d(${cursorX - 300}px, ${cursorY - 300}px, 0)`;
-    cursorGlow.classList.add("is-visible");
-    cursorFrame = 0;
-  });
-}, { passive: true });
-document.documentElement.addEventListener("pointerleave", hideCursorGlow);
-window.addEventListener("blur", hideCursorGlow);
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) hideCursorGlow();
-});
-cursorEffects.addEventListener("change", hideCursorGlow);

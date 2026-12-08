@@ -8,11 +8,12 @@ A web page that estimates whether an image is a real photo or AI-generated. It r
 
 ## How to use it
 
-1. Wait until the status under the button reads **Model ready.** (Indonesian: **Model siap.**). The model is about 24 MB and loads once.
-2. Under **Choose an image**, pick a file. The file button itself is drawn by the browser, so its text follows the browser's language.
-3. Press **Predict image**. A preview of the image appears.
+1. Wait until the status under the buttons reads **Model ready.** (Indonesian: **Model siap.**). The model is about 24 MB and loads once.
+2. Under **Choose an image**, drop a file on the framed box (**Drop an image here**), click the box to browse, or paste an image with Ctrl+V. A preview appears right away.
+3. Press **Predict image**. **Change image** clears the box so you can try another one.
 4. Read the result:
    - The heading shows the verdict: **AI-generated** or **Real photo**.
+   - The bar under the verdict runs from **Real photo** (left) to **AI-generated** (right); the white mark is the **32% cut-off**.
    - **Probability of a real photo** and **Probability of AI-generated** add up to 100%.
    - The verdict is **AI-generated** when that probability is above **32%**. The threshold is lower than 50%, so borderline images lean towards AI-generated.
 5. **ID / EN** at the top right switches the language. The choice is remembered in the browser.

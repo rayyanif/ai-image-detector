@@ -8,7 +8,8 @@ Keterangan status: `A` Ditambahkan · `M` Diubah · `D` Dihapus · `R` Diganti n
 
 ## Daftar Isi
 
-- [2026-12-07 — Menyeragamkan kapsul pengalih bahasa dan memperbarui catatan perubahan dwibahasa](#2026-12-07-menyeragamkan-kapsul-pengalih-bahasa-dan-memperbarui-catatan-perubahan-dwibahasa)
+- [2026-12-08 — Menambahkan kotak jendela bidik, batang peluang, kursor reticle, dan favicon](#2026-12-08-menambahkan-kotak-jendela-bidik-batang-peluang-kursor-reticle-dan-favicon)
+- [`325bd6d` · 2026-12-07 — Menyeragamkan kapsul pengalih bahasa dan memperbarui catatan perubahan dwibahasa](#325bd6d-2026-12-07-menyeragamkan-kapsul-pengalih-bahasa-dan-memperbarui-catatan-perubahan-dwibahasa)
 - [`f184435` · 2026-12-06 — Menambahkan catatan perubahan dwibahasa per commit dan tautan dari README](#f184435-2026-12-06-menambahkan-catatan-perubahan-dwibahasa-per-commit-dan-tautan-dari-readme)
 - [`7feee41` · 2026-11-27 — Menambahkan pengalih bahasa ID dan EN serta README dwibahasa](#7feee41-2026-11-27-menambahkan-pengalih-bahasa-id-dan-en-serta-readme-dwibahasa)
 - [`a6c7aba` · 2026-11-26 — Menambahkan daftar kontributor ke README](#a6c7aba-2026-11-26-menambahkan-daftar-kontributor-ke-readme)
@@ -19,7 +20,32 @@ Keterangan status: `A` Ditambahkan · `M` Diubah · `D` Dihapus · `R` Diganti n
 
 ---
 
-## 2026-12-07: Menyeragamkan kapsul pengalih bahasa dan memperbarui catatan perubahan dwibahasa
+## 2026-12-08: Menambahkan kotak jendela bidik, batang peluang, kursor reticle, dan favicon
+
+Mengubah langkah unggah agar gambar bisa diseret, diklik, atau ditempel dan langsung tampil, menambahkan batang peluang dengan batas 32%, mengganti cahaya biru yang mengikuti mouse dengan identitas jendela bidik berwarna amber, dan menambahkan favicon yang sebelumnya tidak ada.
+
+### Ringkasan perubahan
+
+- **Kotak seret (`index.html`, `upload.js`):** input file bawaan berada di dalam kotak berbingkai yang menerima seret dan lepas, klik, atau Ctrl+V; pratinjau tampil sebelum prediksi dan **Ganti gambar** mengosongkannya. Kondisi balapan saat gambar pertama yang lambat menimpa gambar yang lebih baru dicegah.
+- **Batang peluang (`index.html`, `upload.js`):** batang dari foto asli ke buatan AI dengan penanda pada ambang 32%; judul putusan berwarna amber hanya untuk buatan AI.
+- **Palet (`index.html`):** aksen berganti dari biru #8bb4ff ke amber #f2c14e (sudut jendela bidik, kursor, dan favicon memakai motif yang sama); cahaya biru radial di sekitar kursor dihapus.
+- **Kursor kustom (`index.html`):** kursor SVG data-URI dengan varian hover untuk tautan dan tombol; kolom teks tetap memakai kursor teks dan layar sentuh tidak menampilkannya.
+- **Favicon (`favicon.svg`):** berkas baru; sebelumnya halaman meminta `/favicon.ico` dan mendapat 404.
+- **Dokumen (`README.md`, `README.id.md`):** langkah pemakaian menjelaskan kotak seret, **Ganti gambar**, dan batang peluang.
+
+### Berkas berubah (7)
+
+- `M` `CHANGELOG.md` — Mengisi hash commit sebelumnya dan menambahkan entri ini
+- `M` `CHANGELOG.id.md` — Mengisi hash commit sebelumnya dan menambahkan entri ini (bahasa Indonesia)
+- `A` `favicon.svg` — Favicon jendela bidik (sudut amber)
+- `M` `index.html` — Kotak seret, batang peluang, aksen amber, kursor, tautan favicon; cahaya kursor dihapus
+- `M` `README.id.md` — Langkah pemakaian untuk kotak seret dan batang peluang
+- `M` `README.md` — Langkah pemakaian untuk kotak seret dan batang peluang
+- `M` `upload.js` — Penanganan seret, lepas, dan tempel, pratinjau langsung, tombol ganti, lebar batang, pengaman balapan; skrip cahaya dihapus
+
+---
+
+## `325bd6d` (2026-12-07): Menyeragamkan kapsul pengalih bahasa dan memperbarui catatan perubahan dwibahasa
 
 Menyeragamkan tombol pengalih bahasa ID/EN pada `index.html` ke gaya kapsul frosted membulat seperti pada `ind-flood-vuln`, serta memperbarui kedua catatan perubahan dengan daftar isi interaktif dan penjelasan tiap berkas.
 

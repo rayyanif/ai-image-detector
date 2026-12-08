@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Foto asli atau buatan AI?</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <style>
     @font-face { font-family: "Space Grotesk"; src: url("fonts/space-grotesk-700.ttf"); font-weight: 700; font-display: swap; }
     @font-face { font-family: "Open Sans"; src: url("fonts/open-sans-400.ttf"); font-display: swap; }
@@ -11,11 +12,16 @@
     :root {
       color-scheme: dark;
       --bg: #101113; --surface: #191b1f; --text: #f2f3f0; --muted: #b0b4bd;
-      --line: #393d44; --control: #777f8e; --accent: #8bb4ff;
+      --line: #393d44; --control: #777f8e; --accent: #f2c14e; --accent-hover: #f7d684;
       --display: "Space Grotesk", Arial, sans-serif;
       --mono: "IBM Plex Mono", monospace;
     }
     * { box-sizing: border-box; }
+    /* Custom cursor (SVG data URI, falls back to the system cursor). Touch screens never show it. */
+    :root { --cur: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cg fill=%22none%22 stroke-linecap=%22square%22%3E%3Cpath d=%22M4 11V4h7M21 4h7v7M28 21v7h-7M11 28H4v-7%22 stroke=%22%23101113%22 stroke-width=%225%22/%3E%3Cpath d=%22M4 11V4h7M21 4h7v7M28 21v7h-7M11 28H4v-7%22 stroke=%22%23f2c14e%22 stroke-width=%222%22/%3E%3C/g%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%223%22 fill=%22%23f2c14e%22 stroke=%22%23101113%22 stroke-width=%221.5%22/%3E%3C/svg%3E") 16 16, auto; --cur-pointer: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cg fill=%22none%22 stroke-linecap=%22square%22%3E%3Cpath d=%22M8 13V8h5M19 8h5v5M24 19v5h-5M13 24H8v-5%22 stroke=%22%23101113%22 stroke-width=%225%22/%3E%3Cpath d=%22M8 13V8h5M19 8h5v5M24 19v5h-5M13 24H8v-5%22 stroke=%22%23f2c14e%22 stroke-width=%222%22/%3E%3C/g%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%224.5%22 fill=%22%23f2c14e%22 stroke=%22%23101113%22 stroke-width=%221.5%22/%3E%3C/svg%3E") 16 16, pointer; }
+    html { cursor: var(--cur); }
+    a[href], button:not(:disabled), select, summary, label[for], [role="button"], [role="tab"], [role="switch"], [role="option"], input[type="checkbox"], input[type="radio"], input[type="range"] { cursor: var(--cur-pointer); }
+    input:not([type="checkbox"],[type="radio"],[type="range"],[type="file"],[type="button"],[type="submit"],[type="color"]), textarea, [contenteditable="true"] { cursor: text; }
     body { margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.65 "Open Sans", Arial, sans-serif; }
     .shell { width: min(1120px, calc(100% - clamp(40px, 8vw, 112px))); margin-inline: auto; }
     main { display: grid; grid-template-columns: 1.1fr 1fr; align-items: start; gap: clamp(32px, 6vw, 92px); padding-block: clamp(40px, 9vw, 120px); }
@@ -43,54 +49,68 @@
     @media (prefers-reduced-motion: reduce) { .lang button { transition: none !important; } }
     .intro p { margin-top: 20px; max-width: 38ch; color: var(--muted); }
     .tool { min-width: 0; padding: 24px 16px; }
-    label, h2 { font: 700 1.5rem/1.2 var(--display); }
-    input { display: block; width: 100%; margin: 16px 0 24px; color: var(--muted); font: inherit; }
-    button, input::file-selector-button { min-height: 44px; padding: 10px 16px; border-radius: 4px; cursor: pointer; font: 700 .96rem/1.45 var(--display); }
-    input::file-selector-button { margin-right: 12px; color: var(--text); background: var(--surface); border: 1px solid var(--control); }
+    .tool-title, h2 { font: 700 1.5rem/1.2 var(--display); }
+    button { min-height: 44px; padding: 10px 16px; border-radius: 4px; cursor: var(--cur-pointer); font: 700 .96rem/1.45 var(--display); }
     button { border: 1px solid transparent; background: var(--accent); color: var(--bg); }
-    button:enabled:hover { background: #bdd3fb; text-decoration: underline; text-underline-offset: 3px; }
+    button:enabled:hover { background: var(--accent-hover); }
     button:disabled { opacity: .5; cursor: not-allowed; }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-    canvas { display: block; max-width: 100%; height: auto; max-height: 260px; object-fit: contain; object-position: left; margin: 0 0 20px; }
+    /* Viewfinder drop zone: the corner brackets are the page's one motif (camera frame), repeated in the cursor and favicon. */
+    .drop {
+      position: relative; display: grid; place-items: center; gap: 8px; min-height: 240px; margin: 16px 0 20px; padding: 24px;
+      border: 1px dashed var(--control); border-radius: 6px; background: var(--surface); text-align: center; cursor: inherit;
+    }
+    .drop::before, .drop::after {
+      content: ""; position: absolute; width: 22px; height: 22px; border: 2px solid var(--accent); pointer-events: none;
+    }
+    .drop::before { top: 10px; left: 10px; border-right: 0; border-bottom: 0; }
+    .drop::after { bottom: 10px; right: 10px; border-left: 0; border-top: 0; }
+    .drop.is-over, .drop:has(input:focus-visible) { border-color: var(--accent); background: #22252b; }
+    .drop:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 4px; }
+    .drop input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+    .drop-title { font: 700 1.05rem/1.3 var(--display); }
+    .drop-hint { color: var(--muted); font-size: .9rem; }
+    .drop-file { color: var(--text); font: .85rem/1.4 var(--mono); overflow-wrap: anywhere; }
+    canvas { display: block; max-width: 100%; height: auto; max-height: 240px; border-radius: 3px; }
+    .drop.has-image .drop-title, .drop.has-image .drop-hint { display: none; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .ghost { background: transparent; color: var(--text); border-color: var(--control); }
+    .ghost:enabled:hover { background: var(--surface); border-color: var(--text); }
+    /* Probability bar: one axis from real (0) to AI (1), marker at the 32% decision threshold. */
+    .meter { position: relative; height: 14px; margin: 18px 0 6px; border-radius: 3px; background: #2a2d33; overflow: visible; }
+    .meter-fill { height: 100%; width: 0; border-radius: 3px; background: var(--accent); transition: width 500ms cubic-bezier(.22,1,.36,1); }
+    .meter-cut { position: absolute; top: -5px; bottom: -5px; left: 32%; width: 2px; background: var(--text); }
+    .meter-axis { position: relative; display: flex; justify-content: space-between; color: var(--muted); font: .78rem/1.4 var(--mono); }
+    .meter-axis .cut { position: absolute; left: 32%; transform: translateX(-50%); }
+    @media (prefers-reduced-motion: reduce) { .meter-fill, .drop { transition: none; } }
     #status { color: var(--muted); font: .85rem/1.55 var(--mono); }
     #status:not(:empty) { margin-top: 16px; }
     #retry { margin-top: 12px; }
     #result { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 20px; }
-    h2 { color: var(--accent); font-size: 2rem; }
+    #label { color: var(--accent); font-size: 2rem; }
+    #label[data-real] { color: var(--text); }
     dl { margin: 16px 0; }
     dl div { padding-block: 6px; display: flex; justify-content: space-between; gap: 12px; }
     dd { font-family: var(--mono); }
     small { color: var(--muted); }
     [hidden] { display: none !important; }
-    .cursor-glow { display: none; }
     @media (hover: hover) and (pointer: fine) {
-      input:enabled::file-selector-button:hover { border-color: var(--text); }
+      .drop:hover { border-color: var(--text); }
     }
     @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-      .cursor-glow {
-        display: block; position: fixed; inset: 0 auto auto 0; width: 600px; height: 600px;
-        pointer-events: none; z-index: 20; opacity: 0; mix-blend-mode: screen;
-        background: radial-gradient(circle, rgba(74,144,226,.12), rgba(74,144,226,.05) 30%, transparent 70%);
-        transform: translate3d(-100%, -100%, 0);
-        transition: transform 140ms ease-out, opacity 180ms ease-out;
-      }
-      .cursor-glow.is-visible { opacity: 1; }
-      button, input::file-selector-button {
+      button {
         transition: transform 180ms ease-out, color 180ms ease-out, background-color 180ms ease-out, box-shadow 180ms ease-out;
       }
-      button:enabled:hover, input:enabled::file-selector-button:hover {
-        transform: translateY(-2px); box-shadow: 0 0 16px rgba(139,180,255,.22);
+      button:enabled:hover {
+        transform: translateY(-2px);
       }
-      input { padding: 10px; margin: 6px 0 14px -10px; width: calc(100% + 10px); }
-      button:enabled:active, input:enabled::file-selector-button:active { transform: scale(.98); opacity: .78; }
-      #preview { transition: transform 180ms ease-out; }
-      .tool:is(:hover, :has(:focus-visible)) #preview { transform: translateY(-3px) scale(1.015); }
+      button:enabled:active { transform: scale(.98); opacity: .78; }
+      .drop { transition: border-color 180ms ease-out, background-color 180ms ease-out; }
     }
     @media (max-width: 740px) { main { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <div class="cursor-glow" aria-hidden="true"></div>
   <nav class="shell lang" aria-label="Bahasa" data-ta="langL"><div class="control-pill"><div class="seg"><button type="button" data-l="id">ID</button><button type="button" data-l="en">EN</button></div></div></nav>
   <main class="shell">
     <div class="intro">
@@ -98,14 +118,24 @@
       <p data-t="intro">Pilih gambar untuk melihat prediksi dan peluang tiap kelas. Gambar diproses di perangkat Anda.</p>
     </div>
     <section class="tool" aria-label="Prediksi gambar" data-ta="toolL">
-      <label for="photo" data-t="pick">Pilih gambar</label>
-      <input id="photo" type="file">
-      <canvas id="preview" hidden role="img" aria-label="Pratinjau gambar pilihan" data-ta="previewL"></canvas>
-      <button id="submit" disabled data-t="submit">Prediksi gambar</button>
+      <h2 class="tool-title" data-t="pick">Pilih gambar</h2>
+      <label class="drop" id="drop">
+        <input id="photo" type="file" accept="image/*" data-ta="pickL" aria-describedby="dropHint">
+        <span class="drop-title" data-t="dropTitle">Seret gambar ke sini</span>
+        <span class="drop-hint" id="dropHint" data-t="dropHint">atau klik untuk memilih, atau tempel dengan Ctrl+V</span>
+        <canvas id="preview" hidden role="img" aria-label="Pratinjau gambar pilihan" data-ta="previewL"></canvas>
+        <span class="drop-file" id="fileName" hidden></span>
+      </label>
+      <div class="actions">
+        <button id="submit" type="button" disabled data-t="submit">Prediksi gambar</button>
+        <button id="clear" type="button" class="ghost" hidden data-t="clear">Ganti gambar</button>
+      </div>
       <p id="status" role="status">Memuat model…</p>
       <button id="retry" hidden data-t="retry">Muat ulang model</button>
       <section id="result" aria-live="polite" hidden>
         <h2 id="label"></h2>
+        <div class="meter" aria-hidden="true"><div class="meter-fill" id="meterFill"></div><span class="meter-cut"></span></div>
+        <div class="meter-axis" aria-hidden="true"><span data-t="axisReal">Foto asli</span><span class="cut" data-t="axisCut">batas 32%</span><span data-t="axisAi">Buatan AI</span></div>
         <dl><div><dt data-t="pReal">Peluang foto asli</dt><dd id="real"></dd></div>
             <div><dt data-t="pAi">Peluang buatan AI</dt><dd id="ai"></dd></div></dl>
         <small data-t="note">Model memilih buatan AI jika peluangnya melebihi 32%.</small>
